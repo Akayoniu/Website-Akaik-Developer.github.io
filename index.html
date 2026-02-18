@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akaik - Developer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #0b0710;
+            overflow-x: hidden;
+        }
+
+        /* ========== ОСНОВНОЙ ФОН ========== */
+        .parallax-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('images/background.png') center/cover no-repeat;
+            filter: brightness(0.6) saturate(1.4);
+            z-index: -2;
+            will-change: transform;
+        }
+
+        .parallax-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(40, 10, 65, 0.4) 0%, #13071f 90%);
+            z-index: -1;
+        }
+
+        /* ========== КОНТЕНТ ========== */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem 6rem;
+        }
+
+        .content {
+            max-width: 700px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(20, 8, 30, 0.2);
+            backdrop-filter: blur(3px);
+            border-radius: 70px 20px 70px 20px;
+            padding: 2.5rem 2rem;
+            border: 1px solid #a959ff30;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: url('images/generalavatar.png') center/cover;
+            box-shadow: 0 0 30px rgba(156, 39, 176, 0.7), 0 10px 25px rgba(0,0,0,0.6);
+            border: 3px solid rgba(200, 130, 255, 0.6);
+            margin-bottom: 0.8rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+        }
+        .avatar:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 45px #b76eff, 0 10px 30px black;
+            filter: brightness(1.2);
+        }
+
+        /* ===== ИМЯ ПОД АВАТАРОМ ===== */
+        .akaik-name {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #f0e2ff;
+            text-shadow: 0 0 15px #b769ff, 0 0 30px #9f4bd6;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #b47aff60;
+            padding-bottom: 0.3rem;
+        }
+
+        /* ========== СОЦСЕТИ ========== */
+        .social-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.8rem;
+            margin: 1.2rem 0 2.2rem;
+        }
+        .social-link {
+            display: block;
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            background-color: #1f112b;
+            background-size: 60%;
+            background-position: center;
+            background-repeat: no-repeat;
+            box-shadow: 0 8px 0 #0e0715, 0 10px 20px rgba(0, 0, 0, 0.6);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            filter: drop-shadow(0 0 6px #9f4fdb);
+            border: 1px solid #a066cc40;
+            cursor: pointer;
+        }
+        .social-link[data-social="github"] { background-image: url('images/github.png'); }
+        .social-link[data-social="steam"] { background-image: url('images/steam.png'); }
+        .social-link[data-social="telegram"] { background-image: url('images/telegram.png'); }
+        .social-link[data-social="youtube"] { background-image: url('images/youtube.png'); }
+        .social-link[data-social="discord"] { background-image: url('images/discord.png'); }
+
+        .social-link:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 22px #c07dff, 0 8px 0 #0e0715, 0 15px 25px black;
+            filter: brightness(1.4) drop-shadow(0 0 12px #d9a3ff);
+        }
+
+        /* ========== МУЗЫКА ========== */
+        .music-player {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .music-toggle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background-color: #1e102b;
+            background-size: 60%;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 2px solid #b57ae8;
+            box-shadow: 0 8px 0 #0e0715, 0 10px 20px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            filter: drop-shadow(0 0 6px #9f4fdb);
+            border: 1px solid #a066cc40;
+        }
+
+        .music-toggle.playing {
+            background-image: url('images/on_earphones.png');
+            filter: drop-shadow(0 0 12px #d999ff) brightness(1.2);
+            box-shadow: 0 0 22px #c07dff, 0 8px 0 #0e0715, 0 15px 25px black;
+        }
+        .music-toggle.paused {
+            background-image: url('images/off_earphones.png');
+        }
+
+        .music-toggle:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 22px #c07dff, 0 8px 0 #0e0715, 0 15px 25px black;
+            filter: brightness(1.4) drop-shadow(0 0 12px #d9a3ff);
+        }
+
+        /* ========== ПРИВЕТСТВЕННЫЙ ОВЕРЛЕЙ ========== */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            background: url('images/background_blur.png') center/cover no-repeat;
+            background-color: #0a0512;
+            background-blend-mode: multiply;
+            opacity: 1;
+            animation: fadeOutWelcome 5s ease-in-out forwards;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .welcome-text-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            text-align: center;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        .welcome-text {
+            font-size: clamp(2rem, 8vw, 4.2rem);
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 0 30px #c46bff, 0 0 60px #9f4bff;
+            text-align: center;
+            line-height: 1.3;
+            max-width: 90%;
+            margin: 0 auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* ===== ПУЗЫРЬКИ ===== */
+        .bubble-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .bubble-container.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(170, 90, 255, 0.25);
+            border-radius: 50%;
+            filter: blur(12px);
+            pointer-events: auto;
+            cursor: pointer;
+            transition: transform 0.4s ease-out, opacity 0.2s ease, box-shadow 0.2s ease; /* плавное возвращение */
+            box-shadow: 0 0 40px rgba(210, 130, 255, 0.6);
+            z-index: 100;
+            will-change: transform;
+        }
+
+        .bubble:hover {
+            transform: scale(1.3);
+            filter: blur(8px);
+            background: rgba(210, 140, 255, 0.4);
+            box-shadow: 0 0 60px #e6b3ff;
+        }
+
+        .bubble.squeeze {
+            transform: scale(0.5) !important; /* резкое уменьшение */
+            transition: transform 0.05s ease; /* очень быстрое сжатие */
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(20px, -25px) scale(1.1); }
+            50% { transform: translate(-15px, -40px) scale(0.95); }
+            75% { transform: translate(25px, -20px) scale(1.05); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        @keyframes fadeOutWelcome {
+            0% { opacity: 1; backdrop-filter: blur(8px); }
+            40% { opacity: 1; backdrop-filter: blur(8px); }
+            80% { opacity: 0.3; backdrop-filter: blur(2px); }
+            100% { opacity: 0; backdrop-filter: blur(0); visibility: hidden; }
+        }
+
+        .scroll-spacer {
+            height: 40vh;
+            width: 100%;
+            position: relative;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @media (max-width: 500px) {
+            .avatar { width: 130px; height: 130px; }
+            .akaik-name { font-size: 1.7rem; }
+            .social-link { width: 55px; height: 55px; }
+            .music-toggle { width: 60px; height: 60px; }
+            .social-links { gap: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ФОН -->
+    <div class="parallax-bg" id="parallaxBg"></div>
+
+    <!-- ПУЗЫРЬКИ -->
+    <div class="bubble-container" id="bubbleContainer"></div>
+
+    <!-- ПРИВЕТСТВЕННЫЙ ОВЕРЛЕЙ -->
+    <div class="welcome-overlay" id="welcomeOverlay">
+        <div class="welcome-text-container">
+            <div class="welcome-text" id="typingText"></div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <div class="content-wrapper">
+        <div class="content">
+            <div class="avatar" title="Akaik"></div>
+            <div class="akaik-name">Akaik</div>
+
+            <div class="social-links">
+                <a href="https://github.com/Akayoniu" target="_blank" rel="noopener noreferrer" 
+                   class="social-link" data-social="github" title="GitHub"></a>
+                <a href="https://steamcommunity.com/id/akaikq/" target="_blank" rel="noopener noreferrer" 
+                   class="social-link" data-social="steam" title="Steam"></a>
+                <a href="https://t.me/akaikq" target="_blank" rel="noopener noreferrer" 
+                   class="social-link" data-social="telegram" title="Telegram"></a>
+                <a href="https://www.youtube.com/@akaikq" target="_blank" rel="noopener noreferrer" 
+                   class="social-link" data-social="youtube" title="YouTube"></a>
+                <a href="https://discord.gg/wKpVYYj65P" target="_blank" rel="noopener noreferrer" 
+                   class="social-link" data-social="discord" title="Discord"></a>
+            </div>
+
+            <div class="music-player">
+                <div id="musicToggle" class="music-toggle playing" title="вкл/выкл музыку"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Спейсер -->
+    <div class="scroll-spacer"></div>
+
+    <!-- Аудио -->
+    <audio id="bgMusic" src="music/music.mp3" preload="auto" loop></audio>
+    <audio id="clickSound" src="music/click_button.mp3" preload="auto"></audio>
+    <audio id="bubbleSound" src="music/bulk.mp3" preload="auto"></audio>
+
+    <script>
+        (function() {
+            // Параллакс
+            const bg = document.getElementById('parallaxBg');
+            function updateParallax() {
+                const scrollY = window.scrollY;
+                const windowHeight = window.innerHeight;
+                const maxScroll = document.documentElement.scrollHeight - windowHeight;
+                if (maxScroll <= 0) return;
+                bg.style.transform = `translateY(${(scrollY / maxScroll) * 80}px)`;
+            }
+            window.addEventListener('scroll', updateParallax);
+            window.addEventListener('resize', updateParallax);
+            updateParallax();
+
+            // Музыка фоновая
+            const music = document.getElementById('bgMusic');
+            const toggleBtn = document.getElementById('musicToggle');
+            const bubbleContainer = document.getElementById('bubbleContainer');
+            
+            let playPromise = music.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {
+                    toggleBtn.classList.remove('playing');
+                    toggleBtn.classList.add('paused');
+                    bubbleContainer.classList.remove('visible');
+                });
+            }
+
+            toggleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (music.paused) {
+                    music.play().then(() => {
+                        toggleBtn.classList.remove('paused');
+                        toggleBtn.classList.add('playing');
+                        bubbleContainer.classList.add('visible');
+                    }).catch(err => console.log('Music play failed:', err));
+                } else {
+                    music.pause();
+                    toggleBtn.classList.remove('playing');
+                    toggleBtn.classList.add('paused');
+                    bubbleContainer.classList.remove('visible');
+                }
+            });
+
+            music.addEventListener('play', () => {
+                toggleBtn.classList.remove('paused');
+                toggleBtn.classList.add('playing');
+                bubbleContainer.classList.add('visible');
+            });
+            
+            music.addEventListener('pause', () => {
+                toggleBtn.classList.remove('playing');
+                toggleBtn.classList.add('paused');
+                bubbleContainer.classList.remove('visible');
+            });
+
+            // Звуки
+            const clickSound = document.getElementById('clickSound');
+            const bubbleSound = document.getElementById('bubbleSound');
+
+            function playSound(audio) {
+                if (!audio) return;
+                const clone = audio.cloneNode();
+                clone.volume = audio.volume;
+                clone.play().catch(e => console.log('Sound play failed:', e));
+            }
+
+            // Соцсети - только звук клика
+            const socialLinks = document.querySelectorAll('.social-link');
+            socialLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    playSound(clickSound);
+                });
+            });
+
+            // ========== ПУЗЫРЬКИ ==========
+            function createBubble() {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                
+                const size = 40 + Math.random() * 100;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                
+                bubble.style.left = Math.random() * 90 + '%';
+                bubble.style.top = Math.random() * 90 + '%';
+                
+                const duration = 4 + Math.random() * 4;
+                bubble.style.animation = `float ${duration}s infinite ease-in-out`;
+                bubble.style.animationDelay = Math.random() * 3 + 's';
+                
+                bubble.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    playSound(bubbleSound);
+                    
+                    // Резкое сжатие (класс squeeze с быстрым transition)
+                    bubble.classList.add('squeeze');
+                    
+                    // Плавное возвращение через 50 мс (класс убираем, срабатывает transition 0.4s)
+                    setTimeout(() => {
+                        bubble.classList.remove('squeeze');
+                    }, 50);
+                });
+                
+                bubbleContainer.appendChild(bubble);
+            }
+
+            // Создаём 20 пузырьков
+            for (let i = 0; i < 20; i++) {
+                createBubble();
+            }
+
+            // Проверяем начальное состояние музыки
+            if (!music.paused) {
+                bubbleContainer.classList.add('visible');
+            }
+
+            // ========== ПРИВЕТСТВЕННЫЙ ОВЕРЛЕЙ ==========
+            const overlay = document.getElementById('welcomeOverlay');
+            const typingElement = document.getElementById('typingText');
+            const fullText = 'Welcome to the website of Developer';
+            
+            let index = 0;
+            typingElement.textContent = '';
+
+            function typeNext() {
+                if (index < fullText.length) {
+                    typingElement.textContent += fullText.charAt(index);
+                    index++;
+                    
+                    let delay = 40 + Math.random() * 80;
+                    setTimeout(typeNext, delay);
+                }
+            }
+
+            setTimeout(typeNext, 300);
+
+            overlay.addEventListener('animationend', () => {
+                overlay.style.visibility = 'hidden';
+            });
+
+        })();
+    </script>
+</body>
+</html>
